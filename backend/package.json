@@ -1,0 +1,48 @@
+{
+  "name": "sparelink-backend",
+  "version": "1.0.0",
+  "description": "SpareLink B2B Industrial Spare-Parts Discovery, Procurement, and Intelligence Backend",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "seed:industries": "node src/seeds/industries.seed.js",
+    "seed:demo": "node src/seeds/demo.seed.js",
+    "seed:admin": "node src/seeds/admin.seed.js",
+    "test:ai:db": "node src/scripts/testAiWithDb.js",
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "test:part2": "vitest run tests/part2"
+  },
+  "keywords": [
+    "sparelink",
+    "b2b",
+    "industrial",
+    "spare-parts",
+    "express",
+    "mongodb"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "bcrypt": "^5.1.1",
+    "cloudinary": "^2.5.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.5",
+    "morgan": "^1.10.0",
+    "multer": "^1.4.5-lts.1",
+    "nodemailer": "^10.6.7",
+    "pino": "^9.6.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^10.1.4",
+    "nodemon": "^3.1.9",
+    "supertest": "^7.0.0",
+    "vitest": "^3.0.5"
+  }
+}

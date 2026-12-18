@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
@@ -39,3 +40,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+=======
+node_modules/
+.env
+.env.local
+dist/
+uploads/
+coverage/
+.DS_Store
+>>>>>>> 8d91c56b3e4a7a008c2c729fd96452f069da4409
