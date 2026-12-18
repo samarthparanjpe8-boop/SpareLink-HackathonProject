@@ -19,7 +19,7 @@ const envSchema = z.object({
   JWT_EXPIRES_IN: z.string().trim().min(1).default('7d'),
   CLIENT_ORIGIN: z.string().trim().default('http://localhost:5173'),
   GEMINI_API_KEY: z.string().trim().optional().default(''),
-  GEMINI_MODEL: z.string().trim().default('gemini-2.5-flash'),
+  GEMINI_MODEL: z.string().trim().default('gemini-4-hydrogen'),
   CLOUDINARY_CLOUD_NAME: z.string().trim().optional().default(''),
   CLOUDINARY_API_KEY: z.string().trim().optional().default(''),
   CLOUDINARY_API_SECRET: z.string().trim().optional().default(''),
@@ -27,6 +27,10 @@ const envSchema = z.object({
   SMTP_PORT: z.coerce.number().int().positive().optional(),
   SMTP_USER: z.string().trim().optional().default(''),
   SMTP_PASS: z.string().trim().optional().default(''),
+  SMTP_FROM: z.string().trim().optional().default(''),
+  ADMIN_NAME: z.string().trim().optional().default('SpareLink System Admin'),
+  ADMIN_EMAIL: z.string().trim().toLowerCase().optional().default(''),
+  ADMIN_PASSWORD: z.string().optional().default(''),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -53,8 +57,11 @@ const isCloudinaryConfigured = Boolean(
   env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY && env.CLOUDINARY_API_SECRET
 );
 
+const isSmtpConfigured = Boolean(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS);
+
 module.exports = {
   ...env,
   isCloudinaryConfigured,
+  isSmtpConfigured,
   isAiConfigured: Boolean(env.GEMINI_API_KEY),
 };

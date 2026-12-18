@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const env = require('../config/env');
@@ -7,6 +8,7 @@ const Industry = require('../models/Industry');
 const FactoryProfile = require('../models/FactoryProfile');
 const SupplierProfile = require('../models/SupplierProfile');
 const { persistUploadedFile, persistUploadedFiles } = require('../middlewares/upload.middleware');
+const { sendPasswordResetEmail } = require('./email.service');
 const AppError = require('../utils/AppError');
 
 const SALT_ROUNDS = 12;
@@ -191,6 +193,14 @@ async function loginUser({ email, password }) {
     throw new AppError('Invalid email or password', 401, 'INVALID_CREDENTIALS');
   }
 
+  if (user.role === ROLES.ADMIN) {
+    throw new AppError(
+      'Admin login is disabled on marketplace auth. The singular admin is configured from the backend only.',
+      403,
+      'ADMIN_LOGIN_DISABLED'
+    );
+  }
+
   const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
   if (!isPasswordValid) {
     throw new AppError('Invalid email or password', 401, 'INVALID_CREDENTIALS');
@@ -221,6 +231,64 @@ async function getCurrentUser(user, profile) {
   };
 }
 
+async function forgotPassword({ email }) {
+  const genericResponse = {
+    message: 'If an account with that email exists, a password reset link has been sent.',
+  };
+
+  const user = await User.findOne({ email });
+  if (!user || !user.isActive || user.role === ROLES.ADMIN) {
+    return genericResponse;
+  }
+
+  const rawToken = crypto.randomBytes(32).toString('hex');
+  const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+
+  user.resetPasswordTokenHash = tokenHash;
+  user.resetPasswordExpiresAt = new Date(Date.now() + 30 * 60 * 1000);
+  await user.save();
+
+  const baseClientUrl = (env.CLIENT_ORIGIN || 'http://localhost:5173').replace(/\/+$/, '');
+  const resetUrl = `${baseClientUrl}/reset-password/${rawToken}`;
+
+  try {
+    await sendPasswordResetEmail({
+      to: user.email,
+      name: user.name,
+      resetUrl,
+    });
+  } catch (err) {
+    if (env.NODE_ENV !== 'test') {
+      console.error('[Email] Failed to send password reset email:', err.message);
+    }
+  }
+
+  return genericResponse;
+}
+
+async function resetPassword({ token, password }) {
+  const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+
+  const user = await User.findOne({
+    resetPasswordTokenHash: tokenHash,
+    resetPasswordExpiresAt: { $gt: new Date() },
+    isActive: true,
+  }).select('+resetPasswordTokenHash +resetPasswordExpiresAt');
+
+  if (!user || user.role === ROLES.ADMIN) {
+    throw new AppError('Invalid or expired password reset token', 400, 'INVALID_RESET_TOKEN');
+  }
+
+  user.passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+  user.resetPasswordTokenHash = undefined;
+  user.resetPasswordExpiresAt = undefined;
+  await user.save();
+
+  return {
+    message: 'Password has been reset successfully. You can now log in.',
+  };
+}
+
 module.exports = {
   SALT_ROUNDS,
   signToken,
@@ -230,4 +298,6 @@ module.exports = {
   registerSupplier,
   loginUser,
   getCurrentUser,
+  forgotPassword,
+  resetPassword,
 };

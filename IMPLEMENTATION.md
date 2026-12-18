@@ -462,8 +462,9 @@ Structured in 14 clear, high-contrast industrial sections:
 - **Pages:**
   - `RegisterFactoryPage.jsx`: Collects user credentials + company name, multi-select industries, machinery list, address/city/state/PIN, and map coordinates.
   - `RegisterSupplierPage.jsx`: 3-step wizard detailed in Section 4.2.
-  - `LoginPage.jsx`: Email/phone + password login; redirects based on `user.role` (`/factory/overview` or `/supplier/overview`) or `location.state.from`.
-  - `ForgotPasswordPage.jsx` & `ResetPasswordPage.jsx`: Marked **Optional (P2)** unless an email transport (e.g., Nodemailer/Resend) is configured in environment variables.
+  - `LoginPage.jsx`: Email + password login strictly for **Factory** and **Supplier** accounts (`factory` / `supplier` only; there is **no** admin login or admin signup in the frontend); redirects based on `user.role` (`/factory/overview` or `/supplier/overview`) or `location.state.from`.
+  - `ForgotPasswordPage.jsx` & `ResetPasswordPage.jsx`: Trigger `POST /api/v1/auth/forgot-password` and `POST /api/v1/auth/reset-password/:token` (backed by Nodemailer SMTP).
+- **Singular Backend-Only Admin Rule:** Frontend exposes **only two roles (`factory` and `supplier`)**. At most **one singular `admin`** account exists in MongoDB, configured exclusively from the backend (`backend/src/seeds/admin.seed.js` + `.env`), and public `/auth/login` rejects `admin` logins.
 - **Logout:** Clears JWT from `localStorage`, resets `AuthContext`, `ChatContext`, and `NotificationContext`, and redirects to `/login`.
 
 ---

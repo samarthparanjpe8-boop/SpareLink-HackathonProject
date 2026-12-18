@@ -93,9 +93,24 @@ const loginSchema = z.object({
   password: z.string().min(1, 'Password is required'),
 });
 
+const forgotPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Valid email address is required'),
+});
+
+const resetPasswordParamsSchema = z.object({
+  token: z.string().trim().min(16, 'Valid reset token is required'),
+});
+
+const resetPasswordBodySchema = z.object({
+  password: z.string().min(8, 'Password must be at least 8 characters').max(128),
+});
+
 module.exports = {
   registerFactorySchema,
   registerSupplierSchema,
   loginSchema,
+  forgotPasswordSchema,
+  resetPasswordParamsSchema,
+  resetPasswordBodySchema,
   GST_REGEX,
 };

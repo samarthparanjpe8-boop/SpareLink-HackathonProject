@@ -9,6 +9,7 @@ const supplierRoutes = require('./supplier.routes');
 const factoryRoutes = require('./factory.routes');
 const partRoutes = require('./part.routes');
 const searchRoutes = require('./search.routes');
+const part2Routes = require('./part2.routes');
 
 const router = express.Router();
 
@@ -31,5 +32,6 @@ router.use('/suppliers', supplierRoutes);
 router.use('/factories', factoryRoutes);
 router.use('/parts', partRoutes);
 router.use('/search', searchRoutes);
+router.use('/', part2Routes);
 
 module.exports = router;
