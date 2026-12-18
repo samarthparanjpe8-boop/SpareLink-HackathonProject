@@ -2,7 +2,7 @@
 
 > **Tagline:** *"Find the Part. Reduce the Stoppage."*  
 > **Document Purpose:** End-to-end engineering blueprint for a four-developer team and AI coding agents to build **SpareLink** — an industry-specific B2B industrial spare-parts discovery, procurement, and AI demand-intelligence platform.  
-> **Repository Status Note:** At the time of writing, the `SpareLink-HackathonProject` Git repository (`origin/main`) contains only `README.md`. All paths in this document are relative to the `SpareLink-HackathonProject/` repository root, structured as a two-package monorepo (`client/` and `server/`). *(Note: Ensure Git commands are executed inside `SpareLink-HackathonProject/`, where the `origin` remote is configured.)*
+> **Repository Status Note:** All paths in this document are relative to the `SpareLink-HackathonProject/` repository root, structured as a two-package monorepo (`frontend/` and `backend/`). *(Note: Ensure Git commands are executed inside `SpareLink-HackathonProject/`, where the `origin` remote is configured.)*
 
 ---
 
@@ -77,7 +77,7 @@ SpareLink-HackathonProject/
 ├── README.md
 ├── IMPLEMENTATION.md
 ├── .gitignore
-├── client/                     # React + Vite + Tailwind CSS frontend (Deployed on Vercel)
+├── frontend/                   # React + Vite + Tailwind CSS frontend (Deployed on Vercel)
 │   ├── public/
 │   ├── src/
 │   ├── index.html
@@ -85,7 +85,7 @@ SpareLink-HackathonProject/
 │   ├── tailwind.config.js
 │   ├── vite.config.js
 │   └── .env.example
-└── server/                     # Node.js + Express + MongoDB + Gemini AI backend (Deployed on Render)
+└── backend/                    # Node.js + Express + MongoDB + Gemini AI backend (Deployed on Render)
     ├── src/
     ├── tests/
     ├── uploads/                # Dev local upload target (cloud storage recommended in prod)
@@ -116,7 +116,7 @@ SpareLink-HackathonProject/
 ### 2.2 Complete Recommended Frontend Folder Structure
 
 ```text
-client/
+frontend/
 ├── public/
 │   └── favicon.svg
 ├── src/
@@ -647,7 +647,7 @@ When a factory or supplier has `< 3` confirmed transactions for a part (or zero 
 ### 11.2 Complete Recommended Backend Folder Structure
 
 ```text
-server/
+backend/
 ├── src/
 │   ├── server.js                       # Entry point: connect DB, start HTTP server, graceful shutdown
 │   ├── app.js                          # Express app setup: middleware, routes, error handler
@@ -1097,7 +1097,7 @@ stateDiagram-v2
 
 ## 17. AI Implementation — SpareLink Intelligence
 
-All AI logic lives in `server/src/ai/` behind authenticated routes. **Gemini API keys are strictly server-side (`process.env.GEMINI_API_KEY`).**
+All AI logic lives in `backend/src/ai/` behind authenticated routes. **Gemini API keys are strictly server-side (`process.env.GEMINI_API_KEY`).**
 
 ### 17.1 Historical Transaction Analysis (`transaction-analysis.service.js`)
 
@@ -1331,7 +1331,7 @@ flowchart TD
 
 ## 24. Testing and Acceptance Criteria
 
-### 24.1 Automated & Manual Test Suite (`server/tests/`)
+### 24.1 Automated & Manual Test Suite (`backend/tests/`)
 
 | Test Area | Key Assertions |
 | :--- | :--- |
@@ -1362,14 +1362,14 @@ flowchart TD
 
 ### 25.1 Hosting Architecture
 
-- **Frontend (`client/`):** **Vercel** (static Vite build + SPA rewrite rule).
-- **Backend (`server/`):** **Render** (Node.js Web Service).
+- **Frontend (`frontend/`):** **Vercel** (static Vite build + SPA rewrite rule).
+- **Backend (`backend/`):** **Render** (Node.js Web Service).
 - **Database:** **MongoDB Atlas** (M0/M10 cluster with Network Access configured and `2dsphere` + text indexes built).
 - **AI Provider:** **Google Gemini API** (called exclusively from Render backend).
 
 ### 25.2 Environment Variable Specifications (`.env.example`)
 
-#### `server/.env.example`
+#### `backend/.env.example`
 ```env
 NODE_ENV=development
 PORT=5000
@@ -1392,7 +1392,7 @@ SMTP_USER=
 SMTP_PASS=
 ```
 
-#### `client/.env.example`
+#### `frontend/.env.example`
 ```env
 VITE_API_BASE_URL=http://localhost:5000/api/v1
 VITE_APP_NAME=SpareLink
@@ -1402,18 +1402,18 @@ VITE_APP_NAME=SpareLink
 
 | Target | Root Directory | Build Command | Start Command |
 | :--- | :--- | :--- | :--- |
-| **Vercel (Frontend)** | `client` | `npm install && npm run build` | Output directory: `dist` (add `vercel.json` rewrite `/(.*) -> /index.html` for React Router) |
-| **Render (Backend)** | `server` | `npm install` | `npm start` (`node src/server.js`) |
+| **Vercel (Frontend)** | `frontend` | `npm install && npm run build` | Output directory: `dist` (add `vercel.json` rewrite `/(.*) -> /index.html` for React Router) |
+| **Render (Backend)** | `backend` | `npm install` | `npm start` (`node src/server.js`) |
 
-- **CORS (`server/src/config/cors.js`):** Allowlist `process.env.CLIENT_ORIGIN` (e.g., `https://sparelink.vercel.app`) plus `http://localhost:5173` in development, with `credentials: true` and explicit allowed methods (`GET, POST, PUT, PATCH, DELETE, OPTIONS`).
+- **CORS (`backend/src/config/cors.js`):** Allowlist `process.env.CLIENT_ORIGIN` (e.g., `https://sparelink.vercel.app`) plus `http://localhost:5173` in development, with `credentials: true` and explicit allowed methods (`GET, POST, PUT, PATCH, DELETE, OPTIONS`).
 - **Health Check (`GET /api/v1/health`):** Returns `{ status: 'ok', db: 'connected' | 'disconnected', aiConfigured: Boolean(process.env.GEMINI_API_KEY), timestamp }` (`200` if DB connected, `503` otherwise) for Render health probes.
 - **Logging:** Use `morgan` (dev) and structured JSON logging (`pino`) in production. **Never log** `req.body.password`, JWT tokens, `GEMINI_API_KEY`, full chat prompts containing confidential company data, or raw database connection strings.
 
 ### 25.4 Production Deployment Checklist
 
 1. Provision MongoDB Atlas cluster; whitelist Render outbound IPs (or `0.0.0.0/0` with strong credentials) and run `node src/seeds/industries.seed.js` against production DB to seed all 10 industry verticals.
-2. Deploy `server/` on Render; set all `server/.env` variables (`NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `GEMINI_API_KEY`, `CLIENT_ORIGIN`).
+2. Deploy `backend/` on Render; set all `backend/.env` variables (`NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `GEMINI_API_KEY`, `CLIENT_ORIGIN`).
 3. Verify `GET https://<render-service>.onrender.com/api/v1/health` returns `200` with `db: "connected"`.
-4. Deploy `client/` on Vercel; set `VITE_API_BASE_URL=https://<render-service>.onrender.com/api/v1` and add `client/vercel.json` SPA fallback.
+4. Deploy `frontend/` on Vercel; set `VITE_API_BASE_URL=https://<render-service>.onrender.com/api/v1` and add `frontend/vercel.json` SPA fallback.
 5. Update `CLIENT_ORIGIN` on Render to the final Vercel production URL.
 6. Run the 10-point End-to-End Acceptance Checklist (Section 24.2) in production before demo/handover.
