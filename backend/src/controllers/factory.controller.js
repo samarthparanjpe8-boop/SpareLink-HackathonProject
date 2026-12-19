@@ -1,6 +1,7 @@
 const FactoryProfile = require('../models/FactoryProfile');
 const SupplierProfile = require('../models/SupplierProfile');
 const SavedSupplier = require('../models/SavedSupplier');
+const User = require('../models/User');
 const { assertValidIndustries, populateProfile } = require('../services/auth.service');
 const { ROLES } = require('../constants/roles');
 const AppError = require('../utils/AppError');
@@ -13,6 +14,20 @@ const updateFactoryProfile = asyncHandler(async (req, res) => {
   }
 
   const updates = { ...req.body };
+  const userUpdates = {};
+
+  if (updates.contactName !== undefined) {
+    userUpdates.name = updates.contactName;
+    delete updates.contactName;
+  }
+  if (updates.contactPhone !== undefined) {
+    userUpdates.phone = updates.contactPhone;
+    delete updates.contactPhone;
+  }
+
+  if (Object.keys(userUpdates).length > 0 && req.user?._id) {
+    await User.findByIdAndUpdate(req.user._id, { $set: userUpdates }, { runValidators: true });
+  }
 
   if (updates.industries) {
     await assertValidIndustries(updates.industries);
@@ -36,11 +51,14 @@ const updateFactoryProfile = asyncHandler(async (req, res) => {
     };
   }
 
-  const updated = await FactoryProfile.findByIdAndUpdate(
-    req.profile._id,
-    { $set: updates },
-    { new: true, runValidators: true }
-  );
+  const updated =
+    Object.keys(updates).length > 0
+      ? await FactoryProfile.findByIdAndUpdate(
+          req.profile._id,
+          { $set: updates },
+          { new: true, runValidators: true }
+        )
+      : await FactoryProfile.findById(req.profile._id);
 
   await populateProfile(ROLES.FACTORY, updated);
 
@@ -77,7 +95,10 @@ const getSavedSuppliers = asyncHandler(async (req, res) => {
     .filter((item) => item.supplierId)
     .map((item) => ({
       _id: item._id,
+      factoryId: item.factoryId,
+      supplierId: item.supplierId._id,
       savedAt: item.createdAt,
+      createdAt: item.createdAt,
       supplier: item.supplierId,
     }));
 
@@ -115,7 +136,10 @@ const saveSupplier = asyncHandler(async (req, res) => {
     success: true,
     data: {
       _id: saved._id,
+      factoryId: saved.factoryId,
+      supplierId: saved.supplierId._id,
       savedAt: saved.createdAt,
+      createdAt: saved.createdAt,
       supplier: saved.supplierId,
     },
   });

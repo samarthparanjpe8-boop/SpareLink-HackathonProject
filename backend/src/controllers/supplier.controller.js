@@ -1,4 +1,5 @@
 const SupplierProfile = require('../models/SupplierProfile');
+const User = require('../models/User');
 const classificationService = require('../services/classification.service');
 const { assertValidIndustries, populateProfile } = require('../services/auth.service');
 const { persistUploadedFile, persistUploadedFiles } = require('../middlewares/upload.middleware');
@@ -37,6 +38,20 @@ const updateSupplierProfile = asyncHandler(async (req, res) => {
   }
 
   const updates = { ...req.body };
+  const userUpdates = {};
+
+  if (updates.contactName !== undefined) {
+    userUpdates.name = updates.contactName;
+    delete updates.contactName;
+  }
+  if (updates.contactPhone !== undefined) {
+    userUpdates.phone = updates.contactPhone;
+    delete updates.contactPhone;
+  }
+
+  if (Object.keys(userUpdates).length > 0 && req.user?._id) {
+    await User.findByIdAndUpdate(req.user._id, { $set: userUpdates }, { runValidators: true });
+  }
 
   if (updates.industriesServed) {
     await assertValidIndustries(updates.industriesServed);
@@ -87,7 +102,7 @@ const updateSupplierProfile = asyncHandler(async (req, res) => {
     }
   }
 
-  if (Object.keys(updates).length === 0) {
+  if (Object.keys(updates).length === 0 && Object.keys(userUpdates).length === 0) {
     throw new AppError(
       'At least one field or file must be provided for profile update',
       400,
@@ -95,11 +110,14 @@ const updateSupplierProfile = asyncHandler(async (req, res) => {
     );
   }
 
-  const updated = await SupplierProfile.findByIdAndUpdate(
-    req.profile._id,
-    { $set: updates },
-    { new: true, runValidators: true }
-  );
+  const updated =
+    Object.keys(updates).length > 0
+      ? await SupplierProfile.findByIdAndUpdate(
+          req.profile._id,
+          { $set: updates },
+          { new: true, runValidators: true }
+        )
+      : await SupplierProfile.findById(req.profile._id);
 
   await populateProfile(ROLES.SUPPLIER, updated);
 

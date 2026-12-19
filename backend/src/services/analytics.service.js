@@ -257,11 +257,15 @@ async function getSupplierAnalytics(supplierId) {
     totalListings,
     activeListings,
     lowStockListings,
+    stockBuckets,
     requestStatusCounts,
     salesSummary,
     monthlySales,
     demandByIndustry,
+    revenueByCategory,
     mostRequestedParts,
+    customerTransactions,
+    customerRequests,
   ] = await Promise.all([
     SparePart.countDocuments({ supplierId: supplierObjId }),
     SparePart.countDocuments({ supplierId: supplierObjId, isActive: true }),
@@ -270,6 +274,16 @@ async function getSupplierAnalytics(supplierId) {
       isActive: true,
       $expr: { $lte: ['$availableQuantity', { $ifNull: ['$lowStockThreshold', 5] }] },
     }),
+    SparePart.aggregate([
+      { $match: { supplierId: supplierObjId, isActive: true } },
+      {
+        $group: {
+          _id: '$availabilityStatus',
+          count: { $sum: 1 },
+          stockValue: { $sum: { $multiply: ['$price', '$availableQuantity'] } },
+        },
+      },
+    ]),
     SparePartRequest.aggregate([
       { $match: { supplierId: supplierObjId } },
       { $group: { _id: '$status', count: { $sum: 1 } } },
@@ -377,6 +391,33 @@ async function getSupplierAnalytics(supplierId) {
       },
       { $sort: { revenue: -1 } },
     ]),
+    Transaction.aggregate([
+      {
+        $match: {
+          supplierId: supplierObjId,
+          transactionStatus: { $in: ACTIVE_TRANSACTION_STATUSES },
+        },
+      },
+      {
+        $group: {
+          _id: '$componentCategory',
+          transactionCount: { $sum: 1 },
+          revenue: { $sum: '$totalAmount' },
+          unitsSold: { $sum: '$quantity' },
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          category: { $ifNull: ['$_id', 'Uncategorised'] },
+          label: { $ifNull: ['$_id', 'Uncategorised'] },
+          value: { $round: ['$revenue', 2] },
+          transactionCount: 1,
+          unitsSold: 1,
+        },
+      },
+      { $sort: { value: -1 } },
+    ]),
     SparePartRequest.aggregate([
       { $match: { supplierId: supplierObjId } },
       {
@@ -403,9 +444,68 @@ async function getSupplierAnalytics(supplierId) {
           sparePartId: '$_id',
           partName: { $ifNull: ['$part.name', 'Unknown Part'] },
           partNumber: '$part.partNumber',
+          componentCategory: '$part.componentCategory',
           availableQuantity: '$part.availableQuantity',
           requestCount: 1,
           totalRequestedQuantity: 1,
+        },
+      },
+    ]),
+    Transaction.aggregate([
+      {
+        $match: {
+          supplierId: supplierObjId,
+          transactionStatus: { $in: ACTIVE_TRANSACTION_STATUSES },
+        },
+      },
+      {
+        $group: {
+          _id: '$factoryId',
+          confirmedTransactions: { $sum: 1 },
+          totalRevenue: { $sum: '$totalAmount' },
+          lastOrderDate: { $max: '$transactionDate' },
+        },
+      },
+      {
+        $lookup: {
+          from: 'factoryprofiles',
+          localField: '_id',
+          foreignField: '_id',
+          as: 'factory',
+        },
+      },
+      { $unwind: { path: '$factory', preserveNullAndEmptyArrays: true } },
+      {
+        $lookup: {
+          from: 'industries',
+          localField: 'factory.industries',
+          foreignField: '_id',
+          as: 'industryDocs',
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          factoryId: '$_id',
+          companyName: { $ifNull: ['$factory.companyName', 'Unknown Factory'] },
+          city: { $ifNull: ['$factory.city', ''] },
+          industries: {
+            $map: { input: '$industryDocs', as: 'ind', in: '$$ind.name' },
+          },
+          confirmedTransactions: 1,
+          totalRevenue: { $round: ['$totalRevenue', 2] },
+          lastOrderDate: 1,
+        },
+      },
+      { $sort: { totalRevenue: -1 } },
+      { $limit: 50 },
+    ]),
+    SparePartRequest.aggregate([
+      { $match: { supplierId: supplierObjId } },
+      {
+        $group: {
+          _id: '$factoryId',
+          requestCount: { $sum: 1 },
         },
       },
     ]),
@@ -415,6 +515,63 @@ async function getSupplierAnalytics(supplierId) {
     acc[item._id] = item.count;
     return acc;
   }, {});
+
+  const stockMovementSummary = {
+    inStock: 0,
+    lowStock: 0,
+    outOfStock: 0,
+    madeToOrder: 0,
+    stockValue: 0,
+  };
+  for (const bucket of stockBuckets) {
+    stockMovementSummary.stockValue += bucket.stockValue || 0;
+    if (bucket._id === 'in_stock') stockMovementSummary.inStock += bucket.count;
+    else if (bucket._id === 'low_stock') stockMovementSummary.lowStock += bucket.count;
+    else if (bucket._id === 'out_of_stock') stockMovementSummary.outOfStock += bucket.count;
+    else if (bucket._id === 'made_to_order') stockMovementSummary.madeToOrder += bucket.count;
+  }
+  stockMovementSummary.stockValue = Math.round(stockMovementSummary.stockValue * 100) / 100;
+
+  const requestCountByFactory = new Map(
+    customerRequests.map((r) => [String(r._id), r.requestCount])
+  );
+  const customerMap = new Map();
+  for (const c of customerTransactions) {
+    const key = String(c.factoryId);
+    customerMap.set(key, {
+      ...c,
+      requestCount: requestCountByFactory.get(key) || c.confirmedTransactions,
+    });
+  }
+
+  // Include factories that submitted requests even before a confirmed transaction
+  const requestOnlyFactoryIds = customerRequests
+    .map((r) => r._id)
+    .filter((id) => id && !customerMap.has(String(id)));
+  if (requestOnlyFactoryIds.length > 0) {
+    const FactoryProfile = mongoose.model('FactoryProfile');
+    const requestFactories = await FactoryProfile.find({ _id: { $in: requestOnlyFactoryIds } })
+      .populate('industries', 'name')
+      .select('companyName city industries')
+      .lean();
+    for (const f of requestFactories) {
+      const key = String(f._id);
+      customerMap.set(key, {
+        factoryId: f._id,
+        companyName: f.companyName || 'Unknown Factory',
+        city: f.city || '',
+        industries: (f.industries || []).map((ind) => ind.name).filter(Boolean),
+        requestCount: requestCountByFactory.get(key) || 0,
+        confirmedTransactions: 0,
+        totalRevenue: 0,
+        lastOrderDate: undefined,
+      });
+    }
+  }
+
+  const customers = Array.from(customerMap.values()).sort(
+    (a, b) => b.totalRevenue - a.totalRevenue || b.requestCount - a.requestCount
+  );
 
   return {
     dataType: 'factual_historical',
@@ -435,7 +592,10 @@ async function getSupplierAnalytics(supplierId) {
     },
     monthlyTrends: monthlySales,
     demandByIndustry,
+    revenueByCategory,
     mostRequestedParts,
+    stockMovementSummary,
+    customers,
   };
 }
 

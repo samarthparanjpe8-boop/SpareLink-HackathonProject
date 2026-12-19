@@ -17,9 +17,9 @@ const envSchema = z.object({
     .min(16, 'JWT_SECRET must be at least 16 characters')
     .default('sparelink_dev_jwt_secret_change_in_production_2026'),
   JWT_EXPIRES_IN: z.string().trim().min(1).default('7d'),
-  CLIENT_ORIGIN: z.string().trim().default('http://localhost:5173'),
+  CLIENT_ORIGIN: z.string().trim().default('http://localhost:3000,http://localhost:5173'),
   GEMINI_API_KEY: z.string().trim().optional().default(''),
-  GEMINI_MODEL: z.string().trim().default('gemini-4-hydrogen'),
+  GEMINI_MODEL: z.string().trim().default('gemini-3.5-flash-lite'),
   CLOUDINARY_CLOUD_NAME: z.string().trim().optional().default(''),
   CLOUDINARY_API_KEY: z.string().trim().optional().default(''),
   CLOUDINARY_API_SECRET: z.string().trim().optional().default(''),

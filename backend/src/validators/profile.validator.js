@@ -24,6 +24,8 @@ const updateFactoryProfileSchema = z
     state: z.string().trim().min(2).max(100).optional(),
     pinCode: z.string().trim().min(4).max(20).optional(),
     coordinates: coordinatesSchema.optional(),
+    contactName: z.string().trim().min(2).max(120).optional(),
+    contactPhone: z.string().trim().min(7).max(20).optional(),
     procurementPreferences: z
       .preprocess(
         preprocessJsonValue,
@@ -61,6 +63,8 @@ const updateSupplierProfileSchema = z
     state: z.string().trim().min(2).max(100).optional(),
     pinCode: z.string().trim().min(4).max(20).optional(),
     coordinates: coordinatesSchema.optional(),
+    contactName: z.string().trim().min(2).max(120).optional(),
+    contactPhone: z.string().trim().min(7).max(20).optional(),
     gstNumber: z
       .string()
       .trim()

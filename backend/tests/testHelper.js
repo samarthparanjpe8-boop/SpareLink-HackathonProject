@@ -4,6 +4,10 @@ const mongoose = require('mongoose');
 
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'test_secret_key_for_sparelink_integration_tests_2026';
+// Prevent real Cloudinary network calls when running automated unit/integration tests with dummy buffers
+process.env.CLOUDINARY_CLOUD_NAME = '';
+process.env.CLOUDINARY_API_KEY = '';
+process.env.CLOUDINARY_API_SECRET = '';
 process.env.MONGOMS_DOWNLOAD_DIR = path.resolve(
   __dirname,
   '../node_modules/.cache/mongodb-memory-server'

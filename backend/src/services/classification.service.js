@@ -78,16 +78,28 @@ async function getIndustryCategories(idOrSlug) {
 
 async function getPlatformStats() {
   const TransactionModel = mongoose.models.Transaction;
+  const FactoryModel = mongoose.models.FactoryProfile;
 
-  const [industriesCount, suppliersCount, partsCount, transactionsCount] = await Promise.all([
+  const [
+    industriesCount,
+    suppliersCount,
+    verifiedSuppliersCount,
+    partsCount,
+    transactionsCount,
+    factoriesCount,
+    supplierCities,
+  ] = await Promise.all([
     Industry.countDocuments({ isActive: true }),
     SupplierProfile.countDocuments(),
+    SupplierProfile.countDocuments({ verificationStatus: 'verified' }),
     SparePart.countDocuments({ isActive: true }),
     TransactionModel
       ? TransactionModel.countDocuments({
           transactionStatus: { $in: ['confirmed', 'processing', 'completed'] },
         })
       : Promise.resolve(0),
+    FactoryModel ? FactoryModel.countDocuments() : Promise.resolve(0),
+    SupplierProfile.distinct('city'),
   ]);
 
   return {
@@ -95,6 +107,13 @@ async function getPlatformStats() {
     suppliers: suppliersCount,
     activeParts: partsCount,
     confirmedTransactions: transactionsCount,
+    totalIndustries: industriesCount,
+    totalSuppliers: suppliersCount,
+    verifiedSuppliers: verifiedSuppliersCount,
+    totalActiveParts: partsCount,
+    totalConfirmedTransactions: transactionsCount,
+    totalCities: supplierCities.filter(Boolean).length,
+    totalFactories: factoriesCount,
   };
 }
 

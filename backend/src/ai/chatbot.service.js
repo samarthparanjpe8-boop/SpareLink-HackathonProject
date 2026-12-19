@@ -260,21 +260,34 @@ async function executeAuthorizedTool({ intent, extracted, message, role, profile
       profileId: profile._id,
       query: { page: 1, limit: 8 },
     });
-    return {
-      verifiedData: {
-        totalTransactions: result.pagination.total,
-        recentTransactions: result.items.map((t) => ({
-          transactionId: t.transactionId,
-          partName: t.sparePartId?.name,
-          partNumber: t.sparePartId?.partNumber,
-          quantity: t.quantity,
-          totalAmount: t.totalAmount,
-          status: t.transactionStatus,
-          date: t.transactionDate,
-        })),
-      },
-      cards: { parts: [], suppliers: [] },
-      links: [
+  return {
+    verifiedData: {
+      totalTransactions: result.pagination.total,
+      recentTransactions: result.items.map((t) => ({
+        transactionId: t.transactionId,
+        partName: t.sparePartId?.name,
+        partNumber: t.sparePartId?.partNumber,
+        quantity: t.quantity,
+        totalAmount: t.totalAmount,
+        status: t.transactionStatus,
+        date: t.transactionDate,
+      })),
+    },
+    cards: {
+      parts: [],
+      suppliers: [],
+      transactions: result.items.slice(0, 6).map((t) => ({
+        _id: t._id,
+        transactionId: t.transactionId,
+        partName: t.sparePartId?.name || 'Spare Part',
+        partNumber: t.sparePartId?.partNumber || '',
+        quantity: t.quantity,
+        totalAmount: t.totalAmount,
+        status: t.transactionStatus,
+        date: t.transactionDate,
+      })),
+    },
+    links: [
         {
           label: 'View Full Transaction History',
           path: role === 'factory' ? '/factory/transactions' : '/supplier/transactions',
@@ -302,12 +315,26 @@ async function executeAuthorizedTool({ intent, extracted, message, role, profile
       horizonDays: 30,
       persist: false,
     });
+    const forecastCards = (forecast.forecasts || []).slice(0, 6).map((f) => ({
+      sparePartId: f.sparePartId,
+      name: f.part?.name || 'Spare Part',
+      partNumber: f.part?.partNumber || '',
+      availableQuantity: f.part?.availableQuantity ?? null,
+      confirmedTransactions: f.history?.confirmedTransactions ?? 0,
+      predictedReorderDate: f.prediction?.predictedReorderDate || null,
+      daysUntilReorder: f.prediction?.daysUntilReorder ?? null,
+      predictedDemandForHorizon: f.prediction?.predictedDemandForHorizon ?? 0,
+      minQty: f.prediction?.predictedQuantityRange?.min ?? 0,
+      maxQty: f.prediction?.predictedQuantityRange?.max ?? 0,
+      estimatedExpenditure: f.prediction?.estimatedExpenditure ?? 0,
+      confidence: f.prediction?.confidence || 'medium',
+    }));
     return {
       verifiedData: {
         isEstimate: true,
         ...forecast,
       },
-      cards: { parts: [], suppliers: [] },
+      cards: { parts: [], suppliers: [], forecasts: forecastCards },
       links: [
         {
           label: 'Open Demand Forecasts',
@@ -328,6 +355,15 @@ async function executeAuthorizedTool({ intent, extracted, message, role, profile
       .limit(10)
       .lean();
 
+    const requestCards = pending.slice(0, 6).map((r) => ({
+      _id: r._id,
+      requestId: r.requestId,
+      partName: r.sparePartId?.name || 'Spare Part',
+      partNumber: r.sparePartId?.partNumber || '',
+      quantity: r.quantity,
+      status: r.status,
+      createdAt: r.createdAt,
+    }));
     return {
       verifiedData: {
         pendingCount: pending.length,
@@ -340,7 +376,7 @@ async function executeAuthorizedTool({ intent, extracted, message, role, profile
           createdAt: r.createdAt,
         })),
       },
-      cards: { parts: [], suppliers: [] },
+      cards: { parts: [], suppliers: [], requests: requestCards },
       links: [
         {
           label: role === 'factory' ? 'View My Requests' : 'View Incoming Requests',
@@ -355,9 +391,33 @@ async function executeAuthorizedTool({ intent, extracted, message, role, profile
       supplierId: profile._id,
       horizonDays: 30,
     });
+    const riskCards = (insights.stockoutRisks || []).slice(0, 6).map((r) => ({
+      sparePartId: r.sparePartId,
+      name: r.name || 'Spare Part',
+      partNumber: r.partNumber || '',
+      availableQuantity: r.availableQuantity ?? 0,
+      lowStockThreshold: r.lowStockThreshold ?? 5,
+      predictedDemandForHorizon: r.predictedDemandForHorizon ?? 0,
+      recommendedRestockQty: r.recommendedRestockQty ?? 0,
+      riskLevel: r.riskLevel || 'medium',
+    }));
+    const forecastCards = (insights.forecasts || []).slice(0, 6).map((f) => ({
+      sparePartId: f.sparePartId,
+      name: f.part?.name || 'Spare Part',
+      partNumber: f.part?.partNumber || '',
+      availableQuantity: f.part?.availableQuantity ?? null,
+      confirmedTransactions: f.history?.confirmedTransactions ?? 0,
+      predictedReorderDate: f.prediction?.predictedReorderDate || null,
+      daysUntilReorder: f.prediction?.daysUntilReorder ?? null,
+      predictedDemandForHorizon: f.prediction?.predictedDemandForHorizon ?? 0,
+      minQty: f.prediction?.predictedQuantityRange?.min ?? 0,
+      maxQty: f.prediction?.predictedQuantityRange?.max ?? 0,
+      estimatedExpenditure: f.prediction?.estimatedExpenditure ?? 0,
+      confidence: f.prediction?.confidence || 'medium',
+    }));
     return {
       verifiedData: insights,
-      cards: { parts: [], suppliers: [] },
+      cards: { parts: [], suppliers: [], stockoutRisks: riskCards, forecasts: forecastCards },
       links: [
         { label: 'Manage Inventory', path: '/supplier/inventory' },
         { label: 'Open Supplier Intelligence', path: '/supplier/intelligence' },

@@ -13,7 +13,7 @@ STRICT GROUNDING & SAFETY RULES:
 4. Clearly distinguish ACTUAL HISTORICAL DATA (confirmed transactions) from AI MODEL ESTIMATES (predictions/forecasts) and never guarantee future orders.
 5. Do not claim mechanical or regulatory compatibility unless verified specifications in VERIFIED_DATA support it.
 6. If specifications in a part search are incomplete or ambiguous, ask 2 concise clarifying questions (such as industry, machinery model, capacity/power, or material grade).
-7. Keep responses concise, structured, and directly actionable.`;
+7. FORMAT: Write a crisp, friendly 1–3 sentence plain-text summary (no markdown headings like "###", no horizontal rules "---", and no giant nested bullet lists). SpareLink automatically renders structured product, supplier, stockout-risk, forecast, request, and transaction cards directly beneath your reply, so focus on the headline takeaway and recommended next action.`;
 }
 
 function buildIntentClassifierPrompt({ role, industryNames }) {

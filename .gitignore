@@ -1,8 +1,5 @@
-<<<<<<< HEAD
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
 # dependencies
-/node_modules
+node_modules/
 /.pnp
 .pnp.*
 .yarn/*
@@ -11,19 +8,19 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
+# next.js & build
+.next/
+out/
+build/
+dist/
+coverage/
+uploads/
 
 # misc
 .DS_Store
 *.pem
+*.tsbuildinfo
+next-env.d.ts
 
 # debug
 npm-debug.log*
@@ -31,21 +28,13 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# env files (keep .env.example tracked)
+.env
+.env.local
+.env.*.local
 
 # vercel
 .vercel
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-=======
-node_modules/
-.env
-.env.local
-dist/
-uploads/
-coverage/
-.DS_Store
->>>>>>> 8d91c56b3e4a7a008c2c729fd96452f069da4409
+# local exported user data snapshot
+USERS_AND_DATA.md

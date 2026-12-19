@@ -10,6 +10,7 @@
     "seed:demo": "node src/seeds/demo.seed.js",
     "seed:admin": "node src/seeds/admin.seed.js",
     "test:ai:db": "node src/scripts/testAiWithDb.js",
+    "test:smoke": "node src/scripts/smokeAllApis.js",
     "test": "node --test --test-concurrency=1 tests/*.test.js",
     "test:part2": "vitest run tests/part2"
   },
