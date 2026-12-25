@@ -1,6 +1,10 @@
 const env = require('./config/env');
 const { connectDB, disconnectDB } = require('./config/db');
 const app = require('./app');
+const {
+  startSpareBucksWorker,
+  stopSpareBucksWorker,
+} = require('./sparebucks/services/sparebucksJob.service');
 
 let server;
 
@@ -10,6 +14,7 @@ async function startServer() {
 
     server = app.listen(env.PORT, () => {
       console.log(`[Server] SpareLink backend running on port ${env.PORT} (${env.NODE_ENV})`);
+      startSpareBucksWorker();
     });
   } catch (error) {
     console.error('[Server] Startup failed:', error.message);
@@ -19,6 +24,7 @@ async function startServer() {
 
 async function shutdown(signal) {
   console.log(`[Server] Received ${signal}. Shutting down gracefully...`);
+  stopSpareBucksWorker();
   if (server) {
     await new Promise((resolve) => server.close(resolve));
   }

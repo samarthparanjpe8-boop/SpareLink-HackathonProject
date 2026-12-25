@@ -45,3 +45,15 @@ services:
         sync: false
       - key: ADMIN_PASSWORD
         sync: false
+      - key: PAYMENT_GATEWAY_PROVIDER
+        value: sandbox
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: SPAREBUCKS_WEBHOOK_SECRET
+        generateValue: true
+      - key: SPAREBUCKS_ENCRYPTION_KEY
+        generateValue: true
+      - key: SPAREBUCKS_ALLOW_BUYER_SELF_APPROVAL
+        value: "false"

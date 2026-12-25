@@ -35,6 +35,11 @@ const NOTIFICATION_TYPES = Object.freeze({
   REQUEST_REJECTED: 'request_rejected',
   REQUEST_STATUS: 'request_status',
   AI_ALERT: 'ai_alert',
+  WALLET_PAYMENT: 'wallet_payment',
+  WALLET_SETTLEMENT: 'wallet_settlement',
+  WALLET_REFUND: 'wallet_refund',
+  APPROVAL_UPDATE: 'approval_update',
+  APPROVAL_ESCALATED: 'approval_escalated',
 });
 
 const FORECAST_CONFIDENCE = Object.freeze({

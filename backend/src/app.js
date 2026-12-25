@@ -10,6 +10,7 @@ const { UPLOADS_ROOT } = require('./middlewares/upload.middleware');
 const { apiLimiter } = require('./middlewares/rateLimit.middleware');
 const { notFoundHandler, errorHandler } = require('./middlewares/error.middleware');
 const v1Routes = require('./routes');
+const sparebucksRoutes = require('./sparebucks/sparebucks.routes');
 
 const app = express();
 
@@ -45,11 +46,21 @@ if (env.NODE_ENV === 'development') {
   });
 }
 
-app.use(express.json({ limit: '2mb' }));
+app.use(
+  express.json({
+    limit: '2mb',
+    verify: (req, _res, buf) => {
+      if (req.originalUrl && req.originalUrl.startsWith('/api/payments/webhook')) {
+        req.rawBody = Buffer.from(buf);
+      }
+    },
+  })
+);
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 
 app.use('/uploads', express.static(UPLOADS_ROOT));
 app.use('/api/v1', apiLimiter, v1Routes);
+app.use('/api', sparebucksRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

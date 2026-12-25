@@ -2,12 +2,13 @@
 import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowRight, Building2, MapPin, ShieldCheck } from "lucide-react";
+import { ArrowRight, Building2, MapPin, ShieldCheck, Wallet } from "lucide-react";
 import { AvailabilityBadge, Badge, ConditionBadge, SupplierTypeBadge, VerificationBadge, } from "@/components/common/Badge";
 import { Button } from "@/components/common/Button";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Skeleton } from "@/components/common/SkeletonLoader";
 import { PartIllustration } from "@/components/parts/PartIllustration";
+import { SpareBucksCheckoutModal } from "@/components/sparebucks/SpareBucksCheckoutModal";
 import { Breadcrumbs, PageIntro } from "@/components/public/PageIntro";
 import { AUTH_ROUTES, FACTORY_ROUTES, PUBLIC_ROUTES } from "@/constants/routes";
 import { formatMoney, formatNumber } from "@/lib/formatters";
@@ -21,6 +22,7 @@ export function PartDetailView() {
     const [part, setPart] = React.useState(null);
     const [loading, setLoading] = React.useState(true);
     const [error, setError] = React.useState(null);
+    const [sbOpen, setSbOpen] = React.useState(false);
     React.useEffect(() => {
         if (!id)
             return;
@@ -67,12 +69,17 @@ export function PartDetailView() {
                   <span className="text-sm text-ink-muted">{part.manufacturer}</span>
                   <AvailabilityBadge status={part.availabilityStatus}/>
                   {part.condition !== "new" || supplier?.supplierType === "refurbished_used" ? (<ConditionBadge condition={part.condition} supplierType={supplier?.supplierType}/>) : null}
-                </div>} actions={role !== "supplier" ? (<Button asChild variant="primary" size="md">
+                </div>} actions={<div className="flex flex-wrap items-center gap-2">
+                  {isAuthenticated && (role === "factory" || role === "supplier") && part.availabilityStatus !== "out_of_stock" ? (<Button variant="secondary" size="md" leftIcon={<Wallet size={14} aria-hidden="true"/>} onClick={() => setSbOpen(true)}>
+                      Pay with SpareBucks
+                    </Button>) : null}
+                  {role !== "supplier" ? (<Button asChild variant="primary" size="md">
                     <Link href={requestHref}>
                       {isAuthenticated && role === "factory" ? "Request from supplier" : "Sign in to request"}
                       <ArrowRight size={14} aria-hidden="true"/>
                     </Link>
-                  </Button>) : null}/>
+                  </Button>) : null}
+                </div>}/>
 
             <div className="mx-auto grid max-w-shell gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:px-8">
               <div className="space-y-6 lg:col-span-7">
@@ -172,5 +179,6 @@ export function PartDetailView() {
               </div>
             </div>
           </>)}
+      <SpareBucksCheckoutModal part={part} open={sbOpen} onOpenChange={setSbOpen}/>
     </main>);
 }

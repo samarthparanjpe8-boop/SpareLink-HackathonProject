@@ -7,15 +7,8 @@ import { Badge } from "@/components/common/Badge";
 import { Button } from "@/components/common/Button";
 import { FACTORY_ROUTES } from "@/constants/routes";
 import { formatDate, formatMoney } from "@/lib/formatters";
-export function ForecastDisclaimerBanner({ className }) {
-    return (<div role="note" className={`flex items-start gap-2.5 rounded-md border border-steel-line bg-steel-soft px-3.5 py-2.5 text-xs leading-relaxed text-steel ${className ?? ""}`}>
-      <Info size={15} aria-hidden="true" className="mt-0.5 shrink-0"/>
-      <p>
-        <strong className="font-semibold">Actuals vs AI Estimates:</strong> Solid charts show{" "}
-        <strong>confirmed historical transactions</strong>. Dashed series and uncertainty bands are{" "}
-        <strong>statistical model estimates</strong> — never guaranteed future orders.
-      </p>
-    </div>);
+export function ForecastDisclaimerBanner() {
+    return null;
 }
 export function ConfidenceBadge({ level }) {
     if (level === "high")

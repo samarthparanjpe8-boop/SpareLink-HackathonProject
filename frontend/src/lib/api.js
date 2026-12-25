@@ -126,8 +126,9 @@ function defaultMessageForStatus(status) {
 /* Core request                                                        */
 /* ------------------------------------------------------------------ */
 export async function apiRequest(path, options = {}) {
-    const { method = "GET", body, query, signal, auth = true, headers: extraHeaders } = options;
-    const url = `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}${toQueryString(query)}`;
+    const { method = "GET", body, query, signal, auth = true, headers: extraHeaders, baseUrl } = options;
+    const resolvedBase = (baseUrl ?? API_BASE_URL).replace(/\/+$/, "");
+    const url = `${resolvedBase}${path.startsWith("/") ? path : `/${path}`}${toQueryString(query)}`;
     const headers = { Accept: "application/json", ...extraHeaders };
     const sentToken = auth ? getToken() : null;
     if (sentToken)

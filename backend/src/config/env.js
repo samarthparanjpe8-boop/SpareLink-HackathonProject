@@ -31,6 +31,12 @@ const envSchema = z.object({
   ADMIN_NAME: z.string().trim().optional().default('SpareLink System Admin'),
   ADMIN_EMAIL: z.string().trim().toLowerCase().optional().default(''),
   ADMIN_PASSWORD: z.string().optional().default(''),
+  PAYMENT_GATEWAY_PROVIDER: z.enum(['sandbox', 'razorpay']).optional().default('sandbox'),
+  RAZORPAY_KEY_ID: z.string().trim().optional().default(''),
+  RAZORPAY_KEY_SECRET: z.string().trim().optional().default(''),
+  SPAREBUCKS_WEBHOOK_SECRET: z.string().trim().optional().default(''),
+  SPAREBUCKS_ENCRYPTION_KEY: z.string().trim().optional().default(''),
+  SPAREBUCKS_ALLOW_BUYER_SELF_APPROVAL: z.enum(['true', 'false']).optional().default('false'),
 });
 
 const parsed = envSchema.safeParse(process.env);

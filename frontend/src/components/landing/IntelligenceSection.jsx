@@ -161,13 +161,6 @@ export function IntelligenceSection() {
                 </div>))}
             </dl>
 
-            <p className="mt-3 flex items-start gap-2 rounded-sm border border-steel-line bg-steel-soft px-3 py-2 text-xs leading-relaxed text-steel">
-              <Info size={14} aria-hidden="true" className="mt-0.5 shrink-0"/>
-              <span>
-                <strong className="font-semibold">AI Estimate — Not a Guaranteed Order.</strong>{" "}
-                Sample figures shown to illustrate how estimates appear beside verified history.
-              </span>
-            </p>
           </div>
         </div>
       </div>

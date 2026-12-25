@@ -522,12 +522,6 @@ export function FactoryOverviewView() {
                     </div>);
             })}
 
-                <p className="flex items-start gap-2 rounded-sm border border-steel-line bg-steel-soft px-3 py-2 text-xs leading-relaxed text-steel">
-                  <Info size={14} aria-hidden="true" className="mt-0.5 shrink-0"/>
-                  <span>
-                    <strong>AI Estimate — Not a Guaranteed Order.</strong> Estimates derive from historical purchase intervals.
-                  </span>
-                </p>
               </div>)}
 
             <div className="mt-4 flex items-center justify-between border-t border-line-soft pt-3">

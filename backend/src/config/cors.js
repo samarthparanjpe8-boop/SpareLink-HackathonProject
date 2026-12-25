@@ -34,7 +34,14 @@ const corsOptions = {
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
+  allowedHeaders: [
+    'Content-Type',
+    'Authorization',
+    'Idempotency-Key',
+    'X-Webhook-Signature',
+    'X-Razorpay-Signature',
+    'X-Webhook-Timestamp',
+  ],
 };
 
 module.exports = {

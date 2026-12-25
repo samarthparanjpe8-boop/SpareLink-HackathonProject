@@ -6,7 +6,7 @@ import { Badge } from "@/components/common/Badge";
 import { Button } from "@/components/common/Button";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Skeleton } from "@/components/common/SkeletonLoader";
-import { DemandForecastChart, ForecastDisclaimerBanner, InsufficientDataCard, } from "@/components/intelligence/IntelligencePrimitives";
+import { DemandForecastChart, InsufficientDataCard, } from "@/components/intelligence/IntelligencePrimitives";
 import { SupplierPageHeader } from "@/components/supplier/SupplierPageHeader";
 import { SUPPLIER_ROUTES } from "@/constants/routes";
 import { aiService } from "@/services/ai.service";
@@ -34,8 +34,6 @@ export default function SupplierIntelligencePage() {
       <SupplierPageHeader title="SpareLink Intelligence" description="Supplier-side sales demand predictions, potential stockout risks and slow-moving inventory analysis." actions={<Button asChild variant="secondary" size="sm">
             <Link href={SUPPLIER_ROUTES.inventory}>Manage inventory</Link>
           </Button>}/>
-
-      <ForecastDisclaimerBanner />
 
       {loading ? (<div className="grid gap-4 md:grid-cols-2">
           <Skeleton className="h-44 w-full"/>

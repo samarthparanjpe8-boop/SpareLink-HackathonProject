@@ -2,7 +2,7 @@
  * Resolves the serialisable icon keys stored in constants (nav items, industry
  * seeds) to Lucide components. Keeps `constants/` free of React imports.
  */
-import { Bookmark, Building, Building2, Car, ChartColumn, CircleHelp, CircuitBoard, ClipboardList, Factory, FlaskConical, Inbox, Layers, LayoutDashboard, LineChart, MessageSquareText, Package, PackagePlus, Printer, ReceiptText, Search, Settings, Shirt, TestTube, Tractor, Users, UtensilsCrossed, } from "lucide-react";
+import { ArrowLeftRight, Bookmark, Building, Building2, Car, ChartColumn, CircleHelp, CircuitBoard, ClipboardList, Factory, FlaskConical, Inbox, Landmark, Layers, LayoutDashboard, LineChart, MessageSquareText, Package, PackagePlus, Printer, ReceiptText, Search, Settings, ShieldCheck, Shirt, TestTube, Tractor, Users, UtensilsCrossed, Wallet, } from "lucide-react";
 const ICON_MAP = {
     // Dashboard navigation (sections 7.1 and 8.1)
     LayoutDashboard,
@@ -21,6 +21,10 @@ const ICON_MAP = {
     Inbox,
     Users,
     ChartColumn,
+    Wallet,
+    Landmark,
+    ShieldCheck,
+    ArrowLeftRight,
     // Industry verticals (section 3.2)
     Tractor,
     FlaskConical,

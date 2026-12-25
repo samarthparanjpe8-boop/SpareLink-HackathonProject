@@ -3,7 +3,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Popover } from "radix-ui";
-import { Bell, BellOff, CircleCheck, CircleX, FileText, Inbox, RefreshCcw, RefreshCw, Sparkles, TriangleAlert, } from "lucide-react";
+import { Bell, BellOff, CircleCheck, CircleX, FileText, Inbox, Landmark, RefreshCcw, RefreshCw, ShieldAlert, Sparkles, TriangleAlert, Undo2, Wallet, } from "lucide-react";
 import { Button } from "@/components/common/Button";
 import { FACTORY_ROUTES, SUPPLIER_ROUTES } from "@/constants/routes";
 import { formatRelativeTime } from "@/lib/formatters";
@@ -17,6 +17,11 @@ const TYPE_META = {
     request_rejected: { icon: CircleX, label: "Rejected", tone: "border-danger-line bg-danger-soft text-danger" },
     request_status: { icon: RefreshCcw, label: "Status update", tone: "border-line-strong bg-paper-sunk text-ink-secondary" },
     ai_alert: { icon: Sparkles, label: "AI reorder alert", tone: "border-amber-line bg-amber-soft text-amber-ink" },
+    wallet_payment: { icon: Wallet, label: "SpareBucks payment", tone: "border-petrol-200 bg-petrol-50 text-petrol-700" },
+    wallet_settlement: { icon: Landmark, label: "Settlement update", tone: "border-verified-line bg-verified-soft text-verified" },
+    wallet_refund: { icon: Undo2, label: "Refund", tone: "border-amber-line bg-amber-soft text-amber-ink" },
+    approval_update: { icon: CircleCheck, label: "Approval update", tone: "border-steel-line bg-steel-soft text-steel" },
+    approval_escalated: { icon: ShieldAlert, label: "Approval escalated", tone: "border-danger-line bg-danger-soft text-danger" },
 };
 const FALLBACK_META = {
     icon: Bell,

@@ -5,7 +5,7 @@ import { Button } from "@/components/common/Button";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Skeleton } from "@/components/common/SkeletonLoader";
 import { FactoryPageHeader } from "@/components/factory/FactoryPageHeader";
-import { DemandForecastChart, ForecastDisclaimerBanner, InsufficientDataCard, ReorderRecommendationCard, } from "@/components/intelligence/IntelligencePrimitives";
+import { DemandForecastChart, InsufficientDataCard, ReorderRecommendationCard, } from "@/components/intelligence/IntelligencePrimitives";
 import { formatMoney, formatNumber } from "@/lib/formatters";
 import { useIndustry } from "@/providers/IndustryProvider";
 import { aiService } from "@/services/ai.service";
@@ -46,8 +46,6 @@ export default function FactoryIntelligencePage() {
     }, [activeIndustry]);
     return (<div className="space-y-6">
       <FactoryPageHeader title="SpareLink Intelligence" description="Factual transaction analytics paired with cycle-based AI demand estimates. Predictions are kept visually distinct from verified history."/>
-
-      <ForecastDisclaimerBanner />
 
       {loading ? (<div className="grid gap-4 md:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (<Skeleton key={i} className="h-24 w-full"/>))}

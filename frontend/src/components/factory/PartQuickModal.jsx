@@ -1,10 +1,11 @@
 "use client";
 import * as React from "react";
-import { Building2, MapPin, Send } from "lucide-react";
+import { Building2, MapPin, Send, Wallet } from "lucide-react";
 import { AvailabilityBadge, ConditionBadge, SupplierTypeBadge, VerificationBadge, } from "@/components/common/Badge";
 import { Button } from "@/components/common/Button";
 import { Modal } from "@/components/common/Modal";
 import { PartIllustration } from "@/components/parts/PartIllustration";
+import { SpareBucksCheckoutModal } from "@/components/sparebucks/SpareBucksCheckoutModal";
 import { industryShortName } from "@/constants/industries";
 import { formatDistance, formatMoney, formatNumber } from "@/lib/formatters";
 import { partIndustries, partSupplier } from "@/lib/partShape";
@@ -13,6 +14,7 @@ import { partIndustries, partSupplier } from "@/lib/partShape";
  * submitting a procurement request.
  */
 export function PartQuickModal({ part, open, onOpenChange, onRequestPart, onInspectSupplier, }) {
+    const [sbOpen, setSbOpen] = React.useState(false);
     if (!part)
         return null;
     const supplier = partSupplier(part);
@@ -20,10 +22,11 @@ export function PartQuickModal({ part, open, onOpenChange, onRequestPart, onInsp
     const specEntries = Object.entries(part.specifications ?? {}).filter(([k, v]) => k.trim() !== "" && String(v).trim() !== "");
     const needsConditionBadge = part.condition !== "new" || supplier?.supplierType === "refurbished_used";
     const outOfStock = part.availabilityStatus === "out_of_stock";
-    return (<Modal open={open} onOpenChange={onOpenChange} size="lg" eyebrow={part.componentCategory || "Spare part specification"} title={part.name} description={`Part no. ${part.partNumber}${part.manufacturer ? ` · ${part.manufacturer}` : ""}`} footer={<>
+    return (<><Modal open={open} onOpenChange={onOpenChange} size="lg" eyebrow={part.componentCategory || "Spare part specification"} title={part.name} description={`Part no. ${part.partNumber}${part.manufacturer ? ` · ${part.manufacturer}` : ""}`} footer={<>
           <Button variant="secondary" onClick={() => onOpenChange(false)}>
             Close
           </Button>
+          <Button variant="secondary" disabled={outOfStock} leftIcon={<Wallet size={14} aria-hidden="true"/>} onClick={() => setSbOpen(true)}>Pay with SpareBucks</Button>
           <Button disabled={outOfStock} leftIcon={<Send size={14} aria-hidden="true"/>} onClick={() => {
                 onOpenChange(false);
                 onRequestPart(part);
@@ -118,5 +121,5 @@ export function PartQuickModal({ part, open, onOpenChange, onRequestPart, onInsp
             </div>
           </div>) : null}
       </div>
-    </Modal>);
+    </Modal><SpareBucksCheckoutModal part={part} open={sbOpen} onOpenChange={setSbOpen}/></>);
 }

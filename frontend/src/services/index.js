@@ -13,3 +13,4 @@ export * as transactionService from "./transaction.service";
 export * as analyticsService from "./analytics.service";
 export * as aiService from "./ai.service";
 export * as notificationService from "./notification.service";
+export * as sparebucksService from "./sparebucks.service";
